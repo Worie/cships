@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CShips — WebAssembly Port</title>
+  <meta name="description" content="CShips, the original C++ Windows console Battleship game by Worie, compiled to a 16 KB WebAssembly binary." />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #161920;
+      --border: #252932;
+      --text: #e8e9ed;
+      --muted: #9398a6;
+      --accent: #4ade80;
+      --mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(59, 120, 255, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    header {
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .meta {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .stage {
+      margin-bottom: 28px;
+    }
+
+    .notes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .panel p,
+    .panel li {
+      font-size: 13px;
+      color: #c7cad4;
+      margin: 0 0 6px;
+    }
+
+    .panel ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: #0c0e12;
+      border: 1px solid #232732;
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: #e4e4e7;
+    }
+
+    pre {
+      margin: 8px 0 0;
+      padding: 12px;
+      background: #0c0e12;
+      border: 1px solid #232732;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: #d4d4d8;
+    }
+
+    pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+    }
+
+    .copy-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .copy-btn {
+      appearance: none;
+      background: #222630;
+      color: #d4d4d8;
+      border: 1px solid #323746;
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: #2b303d;
+      color: #ffffff;
+    }
+
+    footer {
+      margin-top: 32px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    footer a {
+      color: #c7cad4;
+      text-decoration: none;
+      border-bottom: 1px solid #3a3f4e;
+    }
+
+    footer a:hover {
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>CShips</h1>
+        <p class="subtitle">Original C++ Windows console Battleship by Worie, running natively in WebAssembly.</p>
+      </div>
+      <div class="meta">C++17 &rarr; <strong>16 KB .wasm</strong></div>
+    </header>
+
+    <section class="stage" aria-label="Game">
+      <cships-game src="./cships.wasm"></cships-game>
+    </section>
+
+    <section class="notes" aria-label="Instructions and embed">
+      <div class="panel">
+        <h2>Controls &amp; Secrets</h2>
+        <ul>
+          <li>Move with <code>Arrow keys</code> (or <code>WASD</code>) or hover/click directly on the board.</li>
+          <li>Confirm or fire with <code>Enter</code>, <code>Space</code>, or click.</li>
+          <li>Press <code>Esc</code> mid-game to save to <code>localStorage</code> (<code>cships.csh</code> format).</li>
+          <li>Press <code>`</code> to open the original secret console: <code>/cheat</code>, <code>/win</code>, <code>/lose</code>, <code>/hscr</code>.</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="copy-row">
+          <h2>Embed on your site</h2>
+          <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+        </div>
+        <p>Copy <code>cships.wasm</code> and <code>cships-terminal.js</code> onto any static host, then add:</p>
+        <pre><code id="embedSnippet">&lt;script type="module" src="/cships/cships-terminal.js"&gt;&lt;/script&gt;
+&lt;cships-game&gt;&lt;/cships-game&gt;</code></pre>
+      </div>
+    </section>
+
+    <footer>
+      <span>Worie Productions &middot; Ported from Win32 console C++ to freestanding wasm32</span>
+      <span>Save &amp; high scores persist locally in your browser</span>
+    </footer>
+  </main>
+
+  <script type="module" src="./cships-terminal.js"></script>
+  <script>
+    const btn = document.getElementById("copyBtn");
+    const snippet = document.getElementById("embedSnippet").textContent;
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(snippet);
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1600);
+      } catch {
+        btn.textContent = "Select & copy";
+      }
+    });
+  </script>
+</body>
+</html>
