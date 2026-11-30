@@ -2,7 +2,7 @@
 
 **CShips** is a classic Polish-language console Battleship game originally written in C++ for Windows (`CShips.exe`), now ported to a **~16 KB WebAssembly** module (`~6.5 KB` gzipped) with a zero-dependency Web Component so it can be embedded cleanly on any website.
 
-> Want to understand how the C++ → WebAssembly port works under the hood (and every bug fixed along the way)? Read [`WASM_PORT_GUIDE.md`](WASM_PORT_GUIDE.md).
+> Want to understand how the C++ → WebAssembly port works under the hood (and every bug fixed along the way)? Read [`WASM_PORT_GUIDE.md`](WASM_PORT_GUIDE.md) or the Polish step-by-step runbook [`RUNBOOK_WASM_PL.md`](RUNBOOK_WASM_PL.md).
 
 ---
 
