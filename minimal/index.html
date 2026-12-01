@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <title>CShips — minimalny port WebAssembly (vanilla HTML)</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #111;
+      color: #ccc;
+      font-family: monospace;
+    }
+
+    #screen {
+      display: inline-block;
+      margin: 0;
+      padding: 16px;
+      background: #000;
+      font-size: 16px;
+      line-height: 1.25;
+      border: 1px solid #333;
+    }
+
+    /* Oryginalne kody z SetConsoleTextAttribute() przeniesione 1:1 do CSS */
+    .a7   { color: #cccccc; }                         /* white() */
+    .a2   { color: #22c55e; }                         /* green() */
+    .a1   { color: #3b82f6; }                         /* blue() */
+    .a9   { color: #60a5fa; }                         /* pudlo bota */
+    .a12  { color: #f87171; }                         /* red() */
+    .a240 { color: #000000; background: #ffffff; }    /* kursor / menu */
+    .a64  { color: #ffffff; background: #b91c1c; }    /* BACKGROUND_RED */
+    .a32  { color: #ffffff; background: #15803d; }    /* BACKGROUND_GREEN (/cheat) */
+  </style>
+</head>
+<body>
+  <pre id="screen">Ladowanie cships.wasm...</pre>
+
+  <script type="module">
+    const screenEl = document.getElementById("screen");
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
+    const STORAGE_KEYS = ["cships_min:save", "cships_min:hsc"];
+
+    let memory;
+
+    // 1. Funkcje z JS, ktorych kod C++ potrzebuje (Wasm nie ma dostepu do API przegladarki)
+    const imports = {
+      env: {
+        js_rand() {
+          return Math.floor(Math.random() * 0x7fffffff);
+        },
+        js_save(slot, ptr, len) {
+          const bytes = new Uint8Array(memory.buffer, ptr, len);
+          localStorage.setItem(STORAGE_KEYS[slot], decoder.decode(bytes));
+        },
+        js_load(slot, ptr, maxLen) {
+          const text = localStorage.getItem(STORAGE_KEYS[slot]) || "";
+          const bytes = encoder.encode(text);
+          const n = Math.min(bytes.length, maxLen);
+          new Uint8Array(memory.buffer, ptr, n).set(bytes.subarray(0, n));
+          return n;
+        },
+      },
+    };
+
+    // 2. Pobranie i kompilacja strumieniowa pliku .wasm
+    const { instance } = await WebAssembly.instantiateStreaming(
+      fetch("./cships.wasm"),
+      imports
+    );
+    const wasm = instance.exports;
+    memory = wasm.memory;
+
+    // 3. Odczyt ekranu prosto z pamieci liniowej Wasm (zero kopiowania) -> <pre>
+    function draw() {
+      const cols = wasm.get_cols();
+      const rows = wasm.get_rows();
+      const chars = new Uint8Array(memory.buffer, wasm.get_chars_ptr(), cols * rows);
+      const attrs = new Uint8Array(memory.buffer, wasm.get_attrs_ptr(), cols * rows);
+
+      let html = "";
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          const attr = attrs[i];
+          let ch = String.fromCharCode(chars[i]);
+          if (ch === "&") ch = "&amp;";
+          else if (ch === "<") ch = "&lt;";
+          else if (ch === ">") ch = "&gt;";
+          html += attr === 7 ? ch : `<span class="a${attr}">${ch}</span>`;
+        }
+        html += "\n";
+      }
+      screenEl.innerHTML = html;
+    }
+
+    // 4. Przekazywanie klawiatury do C++ (zamiast blokujacego getch())
+    const KEY_MAP = {
+      ArrowUp: 72,
+      ArrowDown: 80,
+      ArrowLeft: 75,
+      ArrowRight: 77,
+      Enter: 13,
+      Escape: 27,
+      Backspace: 8,
+    };
+
+    window.addEventListener("keydown", (e) => {
+      const code = KEY_MAP[e.key] || 0;
+      const ch = e.key.length === 1 ? e.key.charCodeAt(0) : 0;
+      if (!code && !ch) return;
+      if (code) e.preventDefault();
+      wasm.handle_key(code, ch);
+      draw();
+    });
+
+    // 5. Start gry
+    wasm.init();
+    draw();
+  </script>
+</body>
+</html>
